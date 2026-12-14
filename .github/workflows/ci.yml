@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ledger_ci
+          POSTGRES_PASSWORD: ci_ephemeral_password
+          POSTGRES_DB: core_ledger_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ledger_ci -d core_ledger_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgres://ledger_ci:ci_ephemeral_password@localhost:5432/core_ledger_ci?sslmode=disable
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+          cache: true
+
+      - name: Apply PostgreSQL schema migration
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000001_init_ledger_schema.up.sql
+
+      - name: Vet and build binaries
+        run: |
+          go vet ./...
+          go build ./...
+
+      - name: Run unit, integration, and 600-transfer concurrency race suite
+        run: |
+          go test -p 1 -race -v -count=1 ./...
