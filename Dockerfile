@@ -9,7 +9,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /out/core-ledger ./cmd/server
 
-FROM alpine:3.21
+FROM alpine:3.25
 
 RUN adduser -D -H -u 10001 ledger
 USER ledger
