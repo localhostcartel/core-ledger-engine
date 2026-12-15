@@ -1,5 +1,9 @@
 # Core Ledger Engine (`core-ledger-engine`)
 
+[![CI](https://github.com/localhostcartel/core-ledger-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/localhostcartel/core-ledger-engine/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A fault-tolerant, multi-currency double-entry accounting ledger and payment orchestrator written in **Go (Chi + `pgx/v5`)** and backed by **PostgreSQL 16**. Built with strict ACID guarantees, deadlock-free row-level locking, deterministic idempotency deduplication, integer minor-unit precision, and a tamper-evident SHA-256 append-only audit chain.
 
 ---
@@ -180,3 +184,11 @@ k6 run -e BASE_URL=http://localhost:8080 benchmarks/k6_load_test.js
    - `APP_PORT=8080`
    - `LOG_LEVEL=info`
    - `IDEMPOTENCY_TTL=24h`
+
+---
+
+## Security, Contributing & License
+
+- **Security & Zero-Secret Policy:** See [`SECURITY.md`](SECURITY.md) for responsible disclosure and data-leak controls.
+- **Contributing:** See [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup and accounting invariants.
+- **License:** Licensed under the [MIT License](LICENSE).

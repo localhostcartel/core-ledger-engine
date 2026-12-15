@@ -12,8 +12,19 @@ coverage.out
 
 # Environment & secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Logs & local data
+*.log
+*.bak
+tmp/
+pgdata/
 
 # IDE & OS
 .idea/
@@ -22,7 +33,3 @@ coverage.out
 *.swo
 .DS_Store
 Thumbs.db
-
-# Test / local data
-tmp/
-pgdata/

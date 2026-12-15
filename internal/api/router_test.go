@@ -130,10 +130,15 @@ func doJSON(t *testing.T, method, url string, body any, headers map[string]strin
 func TestEndToEndLedgerRESTAPI(t *testing.T) {
 	srv := setupAPIServer(t)
 
-	// 1. Health check.
+	// 1. Health check & security headers.
 	resp, _ := doJSON(t, http.MethodGet, srv.URL+"/healthz", nil, nil)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("expected 200 on /healthz, got %d", resp.StatusCode)
+	}
+	if resp.Header.Get("X-Content-Type-Options") != "nosniff" ||
+		resp.Header.Get("X-Frame-Options") != "DENY" ||
+		resp.Header.Get("Cache-Control") != "no-store" {
+		t.Fatalf("missing expected security headers: %v", resp.Header)
 	}
 
 	// 2. Create accounts (Treasury ASSET + Alice & Bob LIABILITY in USD).

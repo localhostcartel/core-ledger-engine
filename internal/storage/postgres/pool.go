@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -9,10 +10,11 @@ import (
 )
 
 // NewPool creates a configured PostgreSQL connection pool and verifies connectivity.
+// Connection string parsing errors are sanitized so credentials cannot leak into logs.
 func NewPool(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(databaseURL)
 	if err != nil {
-		return nil, fmt.Errorf("parse database url: %w", err)
+		return nil, errors.New("parse database url: invalid connection string")
 	}
 
 	cfg.MaxConns = 32

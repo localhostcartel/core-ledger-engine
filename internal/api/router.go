@@ -44,6 +44,7 @@ func NewRouter(svc *ledger.Service, pool *pgxpool.Pool, logger *slog.Logger) htt
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
+	r.Use(securityHeaders)
 	r.Use(s.requestLogger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(15 * time.Second))
@@ -62,6 +63,16 @@ func NewRouter(svc *ledger.Service, pool *pgxpool.Pool, logger *slog.Logger) htt
 	})
 
 	return r
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Pragma", "no-cache")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (s *Server) requestLogger(next http.Handler) http.Handler {
@@ -215,7 +226,8 @@ func decodeStrictJSON(r *http.Request, dst any) error {
 	if err := dec.Decode(dst); err != nil {
 		return fmt.Errorf("malformed JSON payload: %w", err)
 	}
-	if dec.More() {
+	var trailing any
+	if err := dec.Decode(&trailing); err != io.EOF {
 		return errors.New("unexpected trailing JSON data")
 	}
 	return nil
